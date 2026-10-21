@@ -153,8 +153,6 @@ export const teachers: readonly Teacher[] = [
   {
     slug: 'gleb',
     num: '06',
-    // No free slots — hide for now. Set hidden: false to show again.
-    hidden: true,
     photo: '/figma/teacher-gleb.png',
     photoClass: 'object-[center_20%]',
     detailPhoto: '/figma/teacher-gleb.png',
