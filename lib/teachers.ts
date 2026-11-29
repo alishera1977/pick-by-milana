@@ -21,6 +21,8 @@ export const teachers: readonly Teacher[] = [
   {
     slug: 'masha-start',
     num: '01',
+    // Temporarily hide — set hidden: false (or remove) to show again.
+    hidden: true,
     photo: '/figma/teacher-masha-1.png',
     photoClass: 'object-[center_25%]',
     detailPhoto: '/figma/teacher-masha-1.png',
