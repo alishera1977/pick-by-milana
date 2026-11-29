@@ -1,9 +1,14 @@
-name: Deploy to Beget
+name: Deploy to Timeweb
 
 on:
   push:
     branches:
       - main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-timeweb
+  cancel-in-progress: true
 
 jobs:
   deploy:
@@ -22,11 +27,12 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build static Beget package
+      - name: Build static deploy package
         run: npm run build:beget
 
-      - name: Verify beget-deploy/index.html
+      - name: Verify deploy package
         run: |
+          set -euo pipefail
           if [ ! -f beget-deploy/index.html ]; then
             echo "beget-deploy/index.html is missing"
             exit 1
@@ -48,28 +54,79 @@ jobs:
             exit 1
           fi
 
+      - name: Install sshpass
+        run: sudo apt-get update && sudo apt-get install -y sshpass
+
+      - name: Check required secrets
+        env:
+          TIMEWEB_HOST: ${{ secrets.TIMEWEB_HOST }}
+          TIMEWEB_USER: ${{ secrets.TIMEWEB_USER }}
+          TIMEWEB_PASSWORD: ${{ secrets.TIMEWEB_PASSWORD }}
+        run: |
+          set -euo pipefail
+          missing=0
+          if [ -z "${TIMEWEB_HOST}" ]; then
+            echo "Missing GitHub secret: TIMEWEB_HOST"
+            missing=1
+          fi
+          if [ -z "${TIMEWEB_USER}" ]; then
+            echo "Missing GitHub secret: TIMEWEB_USER"
+            missing=1
+          fi
+          if [ -z "${TIMEWEB_PASSWORD}" ]; then
+            echo "Missing GitHub secret: TIMEWEB_PASSWORD"
+            missing=1
+          fi
+          if [ "$missing" -ne 0 ]; then
+            exit 1
+          fi
+
       - name: Configure SSH
         env:
-          BEGET_HOST: ${{ secrets.BEGET_HOST }}
-          BEGET_PORT: ${{ secrets.BEGET_PORT }}
-          BEGET_SSH_KEY: ${{ secrets.BEGET_SSH_KEY }}
+          TIMEWEB_HOST: ${{ secrets.TIMEWEB_HOST }}
+          TIMEWEB_USER: ${{ secrets.TIMEWEB_USER }}
         run: |
+          set -euo pipefail
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
-          printf '%s\n' "$BEGET_SSH_KEY" > ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/id_ed25519
-          ssh-keyscan -p "$BEGET_PORT" -H "$BEGET_HOST" >> ~/.ssh/known_hosts
+          {
+            echo "Host timeweb"
+            echo "  HostName ${TIMEWEB_HOST}"
+            echo "  User ${TIMEWEB_USER}"
+            echo "  Port 22"
+            echo "  AddressFamily inet"
+            echo "  StrictHostKeyChecking accept-new"
+          } > ~/.ssh/config
+          chmod 600 ~/.ssh/config
+          ssh-keyscan -4 -H "$TIMEWEB_HOST" >> ~/.ssh/known_hosts
           chmod 644 ~/.ssh/known_hosts
 
-      - name: Deploy to Beget
+      - name: Verify remote public_html
         env:
-          BEGET_HOST: ${{ secrets.BEGET_HOST }}
-          BEGET_USER: ${{ secrets.BEGET_USER }}
-          BEGET_PORT: ${{ secrets.BEGET_PORT }}
+          SSHPASS: ${{ secrets.TIMEWEB_PASSWORD }}
         run: |
-          rsync -az --delete \
+          set -euo pipefail
+          sshpass -e ssh timeweb 'set -euo pipefail
+            if [ ! -d "$HOME/public_html" ]; then
+              echo "Remote directory ~/public_html does not exist"
+              exit 1
+            fi
+            echo "Remote ~/public_html is present"
+            ls -la "$HOME/public_html" | head -n 30
+          '
+
+      - name: Deploy to Timeweb
+        env:
+          SSHPASS: ${{ secrets.TIMEWEB_PASSWORD }}
+        run: |
+          set -euo pipefail
+          # Do not use --delete: keep server-only files (config, HTTPS .htaccess, stubs).
+          # Never overwrite production Telegram credentials or server .htaccess.
+          sshpass -e rsync -az \
             --exclude='send-anketa.config.php' \
+            --exclude='.htaccess' \
             --exclude='cgi-bin/' \
-            -e "ssh -p $BEGET_PORT -o IdentitiesOnly=yes -i $HOME/.ssh/id_ed25519" \
+            --exclude='README-DEPLOY.txt' \
+            -e "ssh" \
             beget-deploy/ \
-            "$BEGET_USER@$BEGET_HOST:~/pickenglish.ru/public_html/"
+            timeweb:~/public_html/

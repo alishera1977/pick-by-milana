@@ -1,6 +1,6 @@
 # pick-by-milana
 
-Next.js static export for [pickenglish.ru](https://pickenglish.ru), deployed to Beget via GitHub Actions.
+Next.js static export for [pickenglish.ru](https://pickenglish.ru), deployed to Timeweb via GitHub Actions.
 
 ## Local development
 
@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-## Beget production build
+## Production build
 
 ```bash
 npm run build:beget
@@ -17,6 +17,27 @@ npm run build:beget
 
 This creates `beget-deploy/` with static pages + PHP handlers.  
 Real `send-anketa.config.php` is never included.
+
+## Deploy to Timeweb (GitHub Actions)
+
+Workflow: `.github/workflows/deploy.yml`
+
+- Runs on every push to `main` and via **Actions → Deploy to Timeweb → Run workflow**
+- Builds with Node 22 (`npm ci` + `npm run build:beget`)
+- Uploads `beget-deploy/` to `~/public_html/` over SSH/rsync
+- Does **not** use `rsync --delete`
+- Never overwrites server `send-anketa.config.php` or `.htaccess`
+
+### Required GitHub Secrets
+
+| Secret | Value |
+|---|---|
+| `TIMEWEB_HOST` | SSH host from Timeweb panel (e.g. `server42.timeweb.ru` or server IP) |
+| `TIMEWEB_USER` | Timeweb account login (e.g. `ck776150`) |
+| `TIMEWEB_PASSWORD` | Panel / SSH password |
+
+Add them at:  
+https://github.com/alishera1977/pick-by-milana/settings/secrets/actions
 
 ## Anketa → Telegram
 
@@ -27,9 +48,9 @@ After a user submits the form:
 3. The button opens `https://t.me/USERNAME?text=...` with a prefilled teacher message.
 4. Milana sends the message manually from her personal account.
 
-### Config on Beget
+### Config on the server
 
-Edit production `~/pickenglish.ru/public_html/send-anketa.config.php`:
+Edit production `~/public_html/send-anketa.config.php`:
 
 ```php
 return [

@@ -28,16 +28,16 @@ if (existsSync(join(deployDir, 'send-anketa.config.php'))) {
   rmSync(join(deployDir, 'send-anketa.config.php'))
 }
 
-const readme = `# Beget deploy package
+const readme = `# Deploy package (Timeweb / shared hosting)
 
-Upload files from this folder into public_html on Beget.
+Upload files from this folder into ~/public_html.
 
 Included:
 - static site export
 - send-anketa.php
 - telegram-app-lib.php
 - send-anketa.config.example.php
-- .htaccess
+- .htaccess (reference only — GitHub deploy does not overwrite server .htaccess)
 
 Do not overwrite production send-anketa.config.php.
 Keep the existing file in public_html.
@@ -64,4 +64,4 @@ if (!existsSync(join(deployDir, 'telegram-app-lib.php'))) {
   process.exit(1)
 }
 
-console.log(`Beget deploy package ready: ${deployDir}`)
+console.log(`Deploy package ready: ${deployDir}`)
