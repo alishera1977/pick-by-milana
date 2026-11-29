@@ -69,6 +69,7 @@ Do not commit this file.
 | `masha-start` | `masha` |
 | `gleb` | `gleb` |
 | `vlada` | `vlada` |
+| `nastya` | `nastya` |
 | `fedya` | `fedor` |
 | `lera` | `lera` |
 | `masha-expert` | `mary` |

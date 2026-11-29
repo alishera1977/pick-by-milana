@@ -46,6 +46,7 @@ $teacherLabels = array(
     'masha-start' => 'Маша',
     'gleb' => 'Глеб',
     'vlada' => 'Влада',
+    'nastya' => 'Настя',
     'lera' => 'Лера',
     'fedya' => 'Федя',
     'masha-expert' => 'Mary',
