@@ -28,7 +28,7 @@ export const teachers: readonly Teacher[] = [
     tag: 'PICK / START',
     name: 'Настя',
     tagline: 'спокойная поддержка и живое общение без страха ошибаться',
-    price: '2200 ₽',
+    price: '2400 ₽',
     points: [
       'C1',
       'понимает, каково учить язык с нуля',
@@ -81,7 +81,7 @@ export const teachers: readonly Teacher[] = [
     tag: 'PICK / START',
     name: 'Глеб',
     tagline: 'для тех, кто боится говорить',
-    price: '2200 ₽',
+    price: '2400 ₽',
     points: [
       'C1',
       'easy-going и поддерживающий',
@@ -107,7 +107,7 @@ export const teachers: readonly Teacher[] = [
     tag: 'PICK / START',
     name: 'Влада',
     tagline: 'живой разговорный английский без страха ошибаться',
-    price: '2200 ₽',
+    price: '2400 ₽',
     points: [
       'C1',
       'много говорения на интересные темы',
@@ -133,7 +133,7 @@ export const teachers: readonly Teacher[] = [
     tag: 'PICK / PRO',
     name: 'Федя',
     tagline: 'английский через интересные разговоры о важном',
-    price: '2500 ₽',
+    price: '2700 ₽',
     points: [
       'C1',
       'структурный подход',
@@ -160,7 +160,7 @@ export const teachers: readonly Teacher[] = [
     tag: 'PICK / PRO',
     name: 'Лера',
     tagline: 'креативные занятия и живые дискуссии',
-    price: '2500 ₽',
+    price: '2700 ₽',
     points: [
       'C1 · Cambridge CAE',
       'нестандартные задания и обсуждения',
@@ -188,7 +188,7 @@ export const teachers: readonly Teacher[] = [
     tag: 'PICK / START',
     name: 'Маша',
     tagline: 'разговорная практика, путешествия и повышения уровня',
-    price: '2200 ₽',
+    price: '2400 ₽',
     points: [
       'C1',
       'спокойный и мягкий подход',
